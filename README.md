@@ -15,7 +15,7 @@ Fullstack-разработчик с фокусом на backend. Больше т
 
 ## Связаться
 
-- Telegram: [@niev32l](https://t.me/niev32l)
+- Telegram: [@niev32](https://t.me/niev32)
 - Email: nievonclub@gmail.com
 
 ---

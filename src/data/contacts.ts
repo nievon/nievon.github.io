@@ -3,5 +3,5 @@ export const contacts = {
   handle: 'nievon',
   github: { label: 'github.com/nievon', url: 'https://github.com/nievon' },
   email: { value: 'nievonclub@gmail.com', url: 'mailto:nievonclub@gmail.com' },
-  telegram: { value: '@niev32l', url: 'https://t.me/niev32l' },
+  telegram: { value: '@niev32', url: 'https://t.me/niev32' },
 } as const;
