@@ -18,16 +18,35 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # The live site, from main.
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+      # The version under review, from the wow branch. It is served at /v2/.
+      - uses: actions/checkout@v4
+        with:
+          ref: wow
+          path: preview
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run build
+          cache-dependency-path: |
+            site/package-lock.json
+            preview/package-lock.json
+      - run: npm ci && npm run build
+        working-directory: site
+      - run: npm ci && npm run build
+        working-directory: preview
+      - name: Put the preview under /v2/ and keep it out of search results
+        run: |
+          sed -i 's#<head>#<head>\n    <meta name="robots" content="noindex" />#' preview/dist/index.html
+          grep -q 'name="robots" content="noindex"' preview/dist/index.html
+          mv preview/dist site/dist/v2
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site/dist
 
   deploy:
     needs: build
