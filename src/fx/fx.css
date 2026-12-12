@@ -89,13 +89,6 @@
   }
 }
 
-@media (min-width: 768px) {
-  /* The first screen stops short of the fold, so the running line below shows its edge. */
-  .fx .hero {
-    min-height: calc(100svh - var(--header-h) - 80px);
-  }
-}
-
 .fx .hero-inner {
   will-change: transform, opacity;
 }
@@ -115,8 +108,7 @@
 
 /* --- Reading progress ------------------------------------------------------- */
 
-#fx-progress,
-.marquee {
+#fx-progress {
   display: none;
 }
 
@@ -183,68 +175,6 @@
 .fx .section-title.is-in::before {
   scale: 1;
   transition: scale 700ms var(--ease) 150ms;
-}
-
-/* --- Running line of the stack ---------------------------------------------- */
-
-.fx .marquee {
-  display: block;
-  overflow: hidden;
-  padding: 24px 0 20px;
-  border-top: 1px solid var(--line);
-  user-select: none;
-}
-
-.mq-row {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-}
-
-.mq-item {
-  display: inline-flex;
-  align-items: center;
-  font-size: clamp(40px, 6.6vw, 96px);
-  line-height: 1.08;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  white-space: nowrap;
-  color: transparent;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--fg) 42%, transparent);
-}
-
-.mq-item:nth-child(3n + 1) {
-  color: var(--fg);
-  -webkit-text-stroke: 0;
-}
-
-.mq-item::after {
-  content: '';
-  width: 0.16em;
-  height: 0.16em;
-  margin: 0 0.42em;
-  border-radius: 50%;
-  background: var(--accent-mark);
-}
-
-.mq-row + .mq-row {
-  margin-top: 12px;
-}
-
-.mq-row + .mq-row .mq-item {
-  font-family: var(--font-mono);
-  font-size: clamp(13px, 1.25vw, 17px);
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--muted);
-  -webkit-text-stroke: 0;
-}
-
-.mq-row + .mq-row .mq-item::after {
-  width: 4px;
-  height: 4px;
-  margin: 0 20px;
-  background: var(--line-strong);
 }
 
 /* --- Floating marks ---------------------------------------------------------
@@ -547,10 +477,6 @@ html.vt-theme::view-transition-new(root) {
     font-size: 19px;
   }
 
-  .fx .marquee {
-    padding: 16px 0 12px;
-  }
-
   .cta {
     border-radius: 20px;
   }
@@ -565,7 +491,6 @@ html.vt-theme::view-transition-new(root) {
 @media print {
   .fx-slot,
   .fx-mark,
-  .marquee,
   #fx-progress {
     display: none !important;
   }

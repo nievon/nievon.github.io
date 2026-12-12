@@ -11,8 +11,6 @@ import { stackResult, stackSection } from './sections/stack';
 import { servicesSection } from './sections/services';
 import { phone, state } from './state';
 import { armFx, hasField, initFx, themeReveal } from './fx';
-import { projects } from './data/projects';
-import { stack } from './data/stack';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 
@@ -21,7 +19,6 @@ app.innerHTML = `
   <header id="site-header" class="site-header"></header>
   <main id="main" tabindex="-1">
     <section id="top" class="hero"></section>
-    <div id="marquee" class="marquee print:hidden" aria-hidden="true"></div>
     <section id="projects" class="section"></section>
     <section id="about" class="section"></section>
     <section id="services" class="section"></section>
@@ -431,13 +428,7 @@ document.getElementById('lightbox')!.addEventListener('click', (event) => {
 
 syncDocument();
 syncThemeColor();
-// The stack as the visitor sees it in its own section: what the cases use, plus the core items.
-initFx({
-  marquee: stack
-    .flatMap((g) => g.items)
-    .filter((i) => i.core || projects.some((p) => p.stack.includes(i.id)))
-    .map((i) => i.name),
-});
+initFx();
 render();
 syncScroll();
 // The still dot grid keeps its drifting light only where the live field is not running.

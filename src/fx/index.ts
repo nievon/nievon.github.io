@@ -142,48 +142,6 @@ function initPointer(): void {
   });
 }
 
-// --- Marquee ----------------------------------------------------------------
-// The stack runs past as two lines. Scrolling pushes them faster and leans them.
-
-interface Row {
-  el: HTMLElement;
-  half: number;
-  x: number;
-  dir: number;
-}
-const rows: Row[] = [];
-let marqueeOn = false;
-
-function initMarquee(names: string[]): void {
-  const box = document.getElementById('marquee');
-  if (!box || !names.length) return;
-  const mid = Math.ceil(names.length / 2);
-  const line = (items: string[]) => {
-    const one = items.map((n) => `<span class="mq-item">${n.replace(/[&<>]/g, '')}</span>`).join('');
-    return `<div class="mq-row">${one}${one}</div>`;
-  };
-  box.innerHTML = line(names.slice(0, mid)) + line(names.slice(mid));
-  box.querySelectorAll<HTMLElement>('.mq-row').forEach((el, i) => rows.push({ el, half: 0, x: 0, dir: i ? 1 : -1 }));
-  new IntersectionObserver(([entry]) => (marqueeOn = entry.isIntersecting), { rootMargin: '100px 0px' }).observe(box);
-}
-
-function measureMarquee(): void {
-  for (const row of rows) row.half = row.el.scrollWidth / 2;
-}
-
-function stepMarquee(dt: number, velocity: number): void {
-  if (!marqueeOn) return;
-  const push = Math.min(Math.abs(velocity) * 0.9, 60);
-  const lean = Math.max(-7, Math.min(7, velocity * 0.12));
-  rows.forEach((row, i) => {
-    if (!row.half) return;
-    row.x += row.dir * (dt * (i ? 0.035 : 0.06) + push * (i ? 0.5 : 1));
-    if (row.x <= -row.half) row.x += row.half;
-    if (row.x > 0) row.x -= row.half;
-    row.el.style.transform = `translate3d(${row.x.toFixed(1)}px, 0, 0) skewX(${(lean * row.dir).toFixed(2)}deg)`;
-  });
-}
-
 // --- Scroll-linked pieces ---------------------------------------------------
 
 let heroInner: HTMLElement | null = null;
@@ -391,21 +349,11 @@ export function themeReveal(origin: HTMLElement, update: () => void): boolean {
 
 // --- Frame loop -------------------------------------------------------------
 
-let lastFrame = 0;
-let prevY = 0;
-let velocity = 0;
-
 function frame(now: number): void {
   if (!on) return;
-  const dt = Math.min(64, now - (lastFrame || now));
-  lastFrame = now;
   stepScroll();
-  const y = window.scrollY;
-  velocity += (y - prevY - velocity) * 0.2;
-  prevY = y;
   stepScrollLinked();
   stepPointer();
-  stepMarquee(dt, velocity);
   heroField?.frame(now);
   ctaField?.frame(now);
   requestAnimationFrame(frame);
@@ -448,7 +396,7 @@ export function armFx(): void {
   lastY = -1;
 }
 
-export function initFx(opts: { marquee: string[] }): void {
+export function initFx(): void {
   if (reduced.matches) return;
   on = true;
   root.classList.add('fx');
@@ -459,7 +407,6 @@ export function initFx(opts: { marquee: string[] }): void {
   ctaField = heroField ? createField({ scheme: 'dark', shift: -0.1, cols: small ? 80 : 180, rows: small ? 60 : 100 }) : null;
   if (heroField) root.classList.add('has-field');
 
-  initMarquee(opts.marquee);
   if (finePointer.matches) {
     initPointer();
     window.addEventListener('wheel', onWheel, { passive: false });
@@ -468,13 +415,11 @@ export function initFx(opts: { marquee: string[] }): void {
     if (!easing) scrollTarget = scrollPos = window.scrollY;
   });
   window.addEventListener('resize', () => {
-    measureMarquee();
     measureStack();
     lastY = -1;
   });
   desktop.addEventListener('change', measureStack);
   void document.fonts.ready.then(() => {
-    measureMarquee();
     measureStack();
   });
   document.addEventListener('click', (e) => {
@@ -502,6 +447,5 @@ export function initFx(opts: { marquee: string[] }): void {
     root.classList.remove('fx', 'has-field');
   });
 
-  measureMarquee();
   requestAnimationFrame(frame);
 }
