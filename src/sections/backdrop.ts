@@ -59,7 +59,7 @@ export function marks(place: Place): string {
     .map((m, i) => {
       const top = typeof m.y === 'number' ? `${m.y}%` : `${m.y.px}px`;
       const inset = typeof m.x === 'object';
-      return `<span class="fx-mark${m.accent ? ' is-accent' : ''}${inset ? ' is-inset' : ''}" style="left:${left(m.x)}; top:${top}; --sway:${7 + ((i * 3) % 5)}s; --lag:-${i * 1.7}s" data-depth="${m.depth}" data-turn="${m.turn}" aria-hidden="true"><span class="fx-mark-i">${icon(m.icon, m.size, 1)}</span></span>`;
+      return `<span class="fx-mark${m.accent ? ' is-accent' : ''}${inset ? ' is-inset' : ''}" style="left:${left(m.x)}; top:${top}; --sway:${7 + ((i * 3) % 5)}s; --lag:-${i * 1.7}s; --depth:${m.depth}; --turn:${m.turn}" data-depth="${m.depth}" data-turn="${m.turn}" aria-hidden="true"><span class="fx-mark-i">${icon(m.icon, m.size, 1)}</span></span>`;
     })
     .join('');
 }

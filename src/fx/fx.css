@@ -222,7 +222,11 @@
 }
 
 .fx .fx-mark-i {
-  animation: mark-sway var(--sway, 8s) ease-in-out var(--lag, 0s) infinite alternate;
+  animation: mark-sway var(--sway, 8s) ease-in-out var(--lag, 0s) infinite alternate paused;
+}
+
+.fx .section.is-near .fx-mark-i {
+  animation-play-state: running;
 }
 
 /* The marks that sit inside the content column need the two-column layout. */
@@ -357,6 +361,7 @@
     top: calc(84px + var(--k, 0) * 16px);
     min-height: var(--stack-h);
     transform-origin: 50% 0;
+    will-change: scale;
   }
 
   .fx .case-stack.is-on > .case:nth-child(2) {
@@ -447,6 +452,66 @@
 
 .cta-main :focus-visible {
   outline-color: #fff;
+}
+
+/* The contact card keeps the theme's own surface. On the dark one its addresses
+   are set in the text colour: the muted blue of a link was hard to read there. */
+:root[data-theme='dark'] .cta .contact-value {
+  color: var(--fg);
+  text-decoration-color: color-mix(in srgb, var(--accent) 75%, transparent);
+}
+
+:root[data-theme='dark'] .cta .contact-value:hover {
+  color: #fff;
+  text-decoration-color: var(--accent);
+}
+
+/* --- Scroll-driven ----------------------------------------------------------
+   The progress bar, the first screen and the floating icons follow the scroll
+   position directly, off the main thread, so a touchpad cannot get ahead of
+   them. Without support for this the same is done from src/fx. */
+
+@keyframes fx-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hero-out {
+  to {
+    transform: translate3d(0, 17vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes mark-drift {
+  from {
+    transform: translate3d(0, calc(var(--depth, 0) * -50vh), 0) rotate(calc(var(--depth, 0) * var(--turn, 0) * -450deg));
+  }
+  to {
+    transform: translate3d(0, calc(var(--depth, 0) * 50vh), 0) rotate(calc(var(--depth, 0) * var(--turn, 0) * 450deg));
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .fx-css-scroll #fx-progress {
+    animation: fx-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+
+  .fx-css-scroll .hero-inner {
+    animation: hero-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 78vh;
+  }
+
+  .fx-css-scroll .fx-mark {
+    animation: mark-drift linear both;
+    animation-timeline: view(block);
+  }
 }
 
 /* --- Theme switch: the new theme opens as a circle -------------------------- */

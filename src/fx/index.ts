@@ -21,56 +21,13 @@ let ctaField: Field | null = null;
 /** Whether the WebGL field replaced the CSS dot grid of the first screen. */
 export const hasField = () => !!heroField;
 
-// --- Smooth wheel -----------------------------------------------------------
-// A mouse wheel moves the page in coarse steps; those are eased. A touchpad
-// already scrolls by pixels, so it is left to the browser. The page position
-// stays native, so sticky blocks, anchors and observers behave as usual.
-
-let scrollTarget = 0;
-let scrollPos = 0;
-let easing = false;
-
-function canScrollInside(start: Element | null, dy: number): boolean {
-  for (let el = start; el && el !== document.body; el = el.parentElement) {
-    if (el.scrollHeight <= el.clientHeight + 1) continue;
-    const overflow = getComputedStyle(el).overflowY;
-    if (overflow !== 'auto' && overflow !== 'scroll') continue;
-    if (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
-  }
-  return false;
-}
-
-function onWheel(e: WheelEvent): void {
-  if (e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
-  if (root.classList.contains('is-locked')) return;
-  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-  const dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
-  // Small pixel deltas are a touchpad or a hi-res wheel: native scrolling is already smooth.
-  if (e.deltaMode === 0 && Math.abs(dy) < 50) return;
-  if (canScrollInside(e.target as Element, dy)) return;
-  e.preventDefault();
-  if (!easing) scrollTarget = scrollPos = window.scrollY;
-  const max = root.scrollHeight - window.innerHeight;
-  scrollTarget = Math.max(0, Math.min(max, scrollTarget + dy));
-  easing = true;
-}
-
-function stepScroll(): void {
-  if (!easing) return;
-  scrollPos += (scrollTarget - scrollPos) * 0.12;
-  if (Math.abs(scrollTarget - scrollPos) < 0.5) {
-    scrollPos = scrollTarget;
-    easing = false;
-  }
-  window.scrollTo({ top: scrollPos, behavior: 'instant' });
-}
-
 // --- Pointer: tilt, spotlight, magnets ----------------------------------------
 
 const SPOT = '.case, .service-card, .about-item, .sheet, .contact-list';
 const pointer = { x: -100, y: -100, target: null as Element | null, dirty: false };
 let tilted: HTMLElement | null = null;
 let magnet: HTMLElement | null = null;
+let scrolledAt = -1000;
 
 function release(el: HTMLElement | null, cls: string): void {
   if (!el) return;
@@ -79,8 +36,10 @@ function release(el: HTMLElement | null, cls: string): void {
   el.style.translate = '';
 }
 
-function stepPointer(): void {
-  if (!pointer.dirty) return;
+function stepPointer(now: number): void {
+  // While the page is moving the cards slide under a pointer that stands still:
+  // nothing leans or lights up until the scrolling has stopped.
+  if (!pointer.dirty || now - scrolledAt < 180) return;
   pointer.dirty = false;
   const target = pointer.target?.isConnected ? pointer.target : null;
 
@@ -152,6 +111,11 @@ let litWords = -1;
 let stack: HTMLElement | null = null;
 let stackCards: HTMLElement[] = [];
 let lastY = -1;
+// Where the browser can tie an animation to the scroll position itself, the
+// progress bar, the first screen and the floating icons are moved by CSS
+// (see "Scroll-driven" in fx.css) and stay in step with the page. Elsewhere
+// the same three are moved from here.
+const cssScroll = typeof CSS !== 'undefined' && CSS.supports('animation-timeline: view()');
 
 // Line icons that float beside the sections. Each one lags behind the page by
 // its own depth and turns a little as it passes.
@@ -200,11 +164,7 @@ function keepInPlace(el: HTMLElement, change: () => void): void {
   const before = el.getBoundingClientRect().top;
   change();
   const delta = el.getBoundingClientRect().top - before;
-  if (Math.abs(delta) > 1) {
-    scrollTarget += delta;
-    scrollPos += delta;
-    window.scrollBy({ top: delta, behavior: 'instant' });
-  }
+  if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
   lastY = -1;
 }
 
@@ -214,7 +174,6 @@ function goToCard(index: number): void {
   const gap = parseFloat(getComputedStyle(stack).rowGap) || 0;
   let top = stack.getBoundingClientRect().top + window.scrollY;
   for (let i = 0; i < index; i++) top += stackCards[i].offsetHeight + gap;
-  easing = false;
   window.scrollTo({ top: top - 84 - index * 16, behavior: 'smooth' });
 }
 
@@ -224,19 +183,20 @@ function stepScrollLinked(): void {
   lastY = y;
   const vh = window.innerHeight;
 
-  if (progress) {
-    const max = root.scrollHeight - vh;
-    progress.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max).toFixed(4) : 0})`;
-  }
-
-  stepMarks(vh);
-
   // The first screen sinks back and fades as the page leaves it.
   const out = Math.min(1, y / (vh * 0.9));
   if (heroField) heroField.scroll = out;
-  if (heroInner && y < vh * 1.2) {
-    heroInner.style.transform = `translate3d(0, ${(y * 0.22).toFixed(1)}px, 0)`;
-    heroInner.style.opacity = String(Math.max(0, 1 - out * 1.15).toFixed(3));
+
+  if (!cssScroll) {
+    if (progress) {
+      const max = root.scrollHeight - vh;
+      progress.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max).toFixed(4) : 0})`;
+    }
+    stepMarks(vh);
+    if (heroInner && y < vh * 1.2) {
+      heroInner.style.transform = `translate3d(0, ${(y * 0.22).toFixed(1)}px, 0)`;
+      heroInner.style.opacity = String(Math.max(0, 1 - out * 1.15).toFixed(3));
+    }
   }
 
   // The opening paragraph of "About" lights up word by word as it rises.
@@ -251,15 +211,18 @@ function stepScrollLinked(): void {
   }
 
   // A covered card of the deck steps back a little.
+  // Every box is read before any card is changed, so the layout is worked out once.
   if (stack?.classList.contains('is-on')) {
-    stackCards.forEach((card, i) => {
-      const next = stackCards[i + 1];
-      if (!next) return;
-      const a = card.getBoundingClientRect();
-      const b = next.getBoundingClientRect();
-      const covered = Math.max(0, Math.min(1, (a.bottom - b.top) / a.height));
-      card.style.scale = (1 - covered * 0.05).toFixed(4);
-    });
+    const box = stack.getBoundingClientRect();
+    if (box.bottom > 0 && box.top < vh) {
+      const rects = stackCards.map((card) => card.getBoundingClientRect());
+      stackCards.forEach((card, i) => {
+        if (i === stackCards.length - 1) return;
+        const covered = Math.max(0, Math.min(1, (rects[i].bottom - rects[i + 1].top) / rects[i].height));
+        const scale = (1 - covered * 0.05).toFixed(3);
+        if (card.style.scale !== scale) card.style.scale = scale;
+      });
+    }
   }
 }
 
@@ -351,9 +314,8 @@ export function themeReveal(origin: HTMLElement, update: () => void): boolean {
 
 function frame(now: number): void {
   if (!on) return;
-  stepScroll();
   stepScrollLinked();
-  stepPointer();
+  stepPointer(now);
   heroField?.frame(now);
   ctaField?.frame(now);
   requestAnimationFrame(frame);
@@ -407,13 +369,26 @@ export function initFx(): void {
   ctaField = heroField ? createField({ scheme: 'dark', shift: -0.1, cols: small ? 80 : 180, rows: small ? 60 : 100 }) : null;
   if (heroField) root.classList.add('has-field');
 
-  if (finePointer.matches) {
-    initPointer();
-    window.addEventListener('wheel', onWheel, { passive: false });
-  }
-  window.addEventListener('scroll', () => {
-    if (!easing) scrollTarget = scrollPos = window.scrollY;
-  });
+  if (cssScroll) root.classList.add('fx-css-scroll');
+  if (finePointer.matches) initPointer();
+  window.addEventListener(
+    'scroll',
+    () => {
+      scrolledAt = performance.now();
+      if (tilted) {
+        release(tilted, 'is-tilt');
+        tilted = null;
+        pointer.dirty = true;
+      }
+    },
+    { passive: true },
+  );
+  // The icons of a section sway only while that section is on the screen.
+  const near = new IntersectionObserver(
+    (entries) => entries.forEach((e) => e.target.classList.toggle('is-near', e.isIntersecting)),
+    { rootMargin: '200px 0px' },
+  );
+  document.querySelectorAll('.section').forEach((el) => near.observe(el));
   window.addEventListener('resize', () => {
     measureStack();
     lastY = -1;
@@ -444,7 +419,7 @@ export function initFx(): void {
   reduced.addEventListener('change', () => {
     if (!reduced.matches) return;
     on = false;
-    root.classList.remove('fx', 'has-field');
+    root.classList.remove('fx', 'has-field', 'fx-css-scroll');
   });
 
   requestAnimationFrame(frame);
