@@ -230,40 +230,6 @@
 @layer components {
   /* --- Chrome ------------------------------------------------------------ */
 
-  /* --- Backdrop -----------------------------------------------------------
-     Large, faint line icons behind the page. The layer is fixed; each mark is
-     shifted by the scroll position times its own depth, so nearer marks pass
-     faster than distant ones. Transform only, one value written per frame. */
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-    --sy: 0;
-  }
-
-  .mark {
-    position: absolute;
-    color: var(--fg);
-    opacity: var(--mark-opacity);
-    transform: translate3d(-50%, calc(var(--sy) * var(--d) * -1px), 0) rotate(calc(var(--sy) * var(--r) * 1deg));
-    will-change: transform;
-  }
-
-  .mark.is-accent {
-    color: var(--accent-mark);
-    opacity: calc(var(--mark-opacity) * 1.8);
-  }
-
-  /* On a phone there are no margins to sit in, so the marks are smaller and fainter. */
-  @media screen and (max-width: 767px) {
-    .mark {
-      scale: 0.6;
-      opacity: calc(var(--mark-opacity) * 0.7);
-    }
-  }
-
   /* Floating layer. Over the top of the hero it is clear, so the first screen
      reads as one piece; once the page moves it becomes a translucent bar. */
   .site-header {
@@ -369,10 +335,6 @@
       padding-right: max(20px, env(safe-area-inset-right));
     }
 
-    /* On a phone the page has no margins for the backdrop marks; they would sit under the text. */
-    .backdrop {
-      display: none;
-    }
   }
 
   /* Line under the current section's link. It moves with transform only. */
@@ -1907,29 +1869,9 @@
     animation: rise 500ms var(--ease) both;
   }
 
-  /* Hero entrance, played once: the headline is typed out, then the rest fades up.
+  /* Hero entrance, played once: the name rises (see fx.css), then the rest fades up.
      Hidden start states apply only when motion is welcome. */
   @media (prefers-reduced-motion: no-preference) {
-    .hero-title.is-typing .ch {
-      position: relative;
-      opacity: 0;
-      animation: type-in 1ms linear calc(var(--c) * var(--step)) forwards;
-    }
-
-    /* The caret is drawn after whichever character was typed last. */
-    .hero-title.is-typing .ch::after {
-      content: '';
-      position: absolute;
-      left: 100%;
-      top: 0.12em;
-      bottom: 0.08em;
-      width: 0.06em;
-      margin-left: 0.04em;
-      background: var(--accent-mark);
-      opacity: 0;
-      animation: caret var(--step) linear calc(var(--c) * var(--step)) 1;
-    }
-
     .hero-late {
       animation: rise-soft 700ms var(--ease) var(--wait, 0ms) both;
     }
@@ -1944,19 +1886,6 @@
 
   .hdr-in {
     animation: drop-in 600ms var(--ease) var(--wait, 0ms) both;
-  }
-
-  @keyframes type-in {
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes caret {
-    0%,
-    100% {
-      opacity: 1;
-    }
   }
 
   @keyframes rise-soft {
@@ -2894,7 +2823,6 @@
     display: none;
   }
 
-  .backdrop,
   /* A printed page is narrower than the tablet breakpoint, so the phone-only
      pieces are switched off by hand and the full story is shown instead. */
   .lead-outcome.md\:hidden {

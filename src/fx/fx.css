@@ -1,0 +1,639 @@
+/*
+  Effects layer: the styles that go with src/fx. Loaded after style.css and left
+  outside its layers, so these rules win without raising specificity.
+
+  Two kinds of rules live here:
+  - plain ones change the static design (bigger name and headings, the dark
+    closing panel) and apply to everyone, print and reduced motion included;
+  - rules under `.fx` hold start states and moving parts. That class is set only
+    when scripts run and the visitor has not asked for less motion.
+*/
+
+/* --- First screen ----------------------------------------------------------- */
+
+.hero-name {
+  display: block;
+  overflow: hidden;
+  margin: -0.06em 0 0 -0.045em;
+  padding: 0.06em 0.04em 0.1em 0;
+  font-size: clamp(56px, 9.8vw, 136px);
+  line-height: 0.96;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  color: var(--fg);
+}
+
+/* The full stop is the one accent of the name. */
+.hero-name .ch:last-child {
+  color: var(--accent-mark);
+}
+
+.hero-role {
+  display: block;
+  margin-top: 12px;
+  font-size: clamp(19px, 2.2vw, 28px);
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--fg2);
+}
+
+.fx-slot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fx-field {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fx-field.is-lost {
+  display: none;
+}
+
+/* The live field replaces the still dot grid. */
+.fx.has-field .hero-bg {
+  display: none;
+}
+
+/* The field stays clear of the text. In one column it keeps to the bottom of the
+   screen; beside the facts sheet it also leaves a clearing around the text column. */
+.hero > .fx-slot {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 58%, #000 92%);
+  mask-image: linear-gradient(to bottom, transparent 58%, #000 92%);
+}
+
+@keyframes field-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.fx .hero > .fx-slot {
+  animation: field-in 1800ms var(--ease) 200ms both;
+}
+
+@media (min-width: 1024px) {
+  .hero > .fx-slot {
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent 10%, rgba(0, 0, 0, 0.55) 40%, #000 66%),
+      radial-gradient(ellipse 36% 36% at 29% 50%, transparent 0%, transparent 60%, #000 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to bottom, transparent 10%, rgba(0, 0, 0, 0.55) 40%, #000 66%),
+      radial-gradient(ellipse 36% 36% at 29% 50%, transparent 0%, transparent 60%, #000 100%);
+    mask-composite: intersect;
+  }
+}
+
+@media (min-width: 768px) {
+  /* The first screen stops short of the fold, so the running line below shows its edge. */
+  .fx .hero {
+    min-height: calc(100svh - var(--header-h) - 80px);
+  }
+}
+
+.fx .hero-inner {
+  will-change: transform, opacity;
+}
+
+/* Entrance: the name rises letter by letter out of its own line. */
+@keyframes letter-up {
+  from {
+    transform: translateY(108%) rotate(9deg);
+  }
+}
+
+.fx .hero-title.is-intro .ch {
+  display: inline-block;
+  transform-origin: 0 100%;
+  animation: letter-up 1100ms var(--ease) calc(var(--c) * var(--step) + 60ms) both;
+}
+
+/* --- Reading progress ------------------------------------------------------- */
+
+#fx-progress,
+.marquee {
+  display: none;
+}
+
+.fx #fx-progress {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: 2px;
+  background: var(--accent-mark);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+/* --- Headings --------------------------------------------------------------- */
+
+.section-title {
+  align-items: flex-start;
+  gap: 16px;
+  font-size: clamp(30px, 3.7vw, 50px);
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.section-title::before {
+  width: 5px;
+  height: 0.78em;
+  margin-top: 0.15em;
+  border-radius: 3px;
+}
+
+/* Words rise out of their own line. The mask leaves room for descenders. */
+.fx .tw {
+  display: inline-block;
+  overflow: hidden;
+  margin: -0.1em 0 -0.26em;
+  padding: 0.1em 0 0.26em;
+  vertical-align: top;
+}
+
+.fx .tw-i {
+  display: inline-block;
+  transform: translateY(125%);
+}
+
+.fx .is-in .tw-i {
+  transform: none;
+  transition: transform 900ms var(--ease) calc(var(--i) * 70ms);
+}
+
+.fx .is-still .tw-i {
+  transition: none;
+}
+
+.fx .section-title::before {
+  scale: 1 0;
+  transform-origin: 50% 0;
+}
+
+.fx .section-title.is-in::before {
+  scale: 1;
+  transition: scale 700ms var(--ease) 150ms;
+}
+
+/* --- Running line of the stack ---------------------------------------------- */
+
+.fx .marquee {
+  display: block;
+  overflow: hidden;
+  padding: 24px 0 20px;
+  border-top: 1px solid var(--line);
+  user-select: none;
+}
+
+.mq-row {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.mq-item {
+  display: inline-flex;
+  align-items: center;
+  font-size: clamp(40px, 6.6vw, 96px);
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--fg) 42%, transparent);
+}
+
+.mq-item:nth-child(3n + 1) {
+  color: var(--fg);
+  -webkit-text-stroke: 0;
+}
+
+.mq-item::after {
+  content: '';
+  width: 0.16em;
+  height: 0.16em;
+  margin: 0 0.42em;
+  border-radius: 50%;
+  background: var(--accent-mark);
+}
+
+.mq-row + .mq-row {
+  margin-top: 12px;
+}
+
+.mq-row + .mq-row .mq-item {
+  font-family: var(--font-mono);
+  font-size: clamp(13px, 1.25vw, 17px);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+  -webkit-text-stroke: 0;
+}
+
+.mq-row + .mq-row .mq-item::after {
+  width: 4px;
+  height: 4px;
+  margin: 0 20px;
+  background: var(--line-strong);
+}
+
+/* --- Floating marks ---------------------------------------------------------
+   Large, thin line icons of the trade beside every section after the first
+   screen. On a wide screen they hang in the margins; on a narrower one they
+   slip partly behind the content, the way they always have. Each lags behind
+   the page by its own depth (src/fx) and sways slowly on its own. */
+
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  /* Centre line of a margin, and the two edges of the content column. */
+  --edge: max(calc((100% - 1080px) / 4), 26px);
+  --cl: max(calc(50% - 540px), 20px);
+  --cr: min(calc(50% + 540px), calc(100% - 20px));
+}
+
+.fx-mark {
+  position: absolute;
+  z-index: -1;
+  translate: -50% -50%;
+  color: var(--fg);
+  opacity: calc(var(--mark-opacity) * 1.25);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.fx-mark.is-accent {
+  color: var(--accent-mark);
+  opacity: calc(var(--mark-opacity) * 2.6);
+}
+
+.fx-mark-i {
+  display: block;
+}
+
+@keyframes mark-sway {
+  from {
+    transform: translate3d(0, -7px, 0) rotate(-3deg);
+  }
+  to {
+    transform: translate3d(0, 9px, 0) rotate(4deg);
+  }
+}
+
+.fx .fx-mark-i {
+  animation: mark-sway var(--sway, 8s) ease-in-out var(--lag, 0s) infinite alternate;
+}
+
+/* The marks that sit inside the content column need the two-column layout. */
+@media (max-width: 1023px) {
+  .fx-mark.is-inset {
+    display: none;
+  }
+}
+
+/* On a phone the page has no room for them; they would sit under the text. */
+@media screen and (max-width: 767px) {
+  .fx-mark {
+    display: none;
+  }
+}
+
+/* --- Cards: border light, tilt, magnets -------------------------------------
+   One curve (--ease) for everything that moves here; no overshoot. */
+
+@media (hover: hover) and (pointer: fine) {
+  .fx .case,
+  .fx .service-card,
+  .fx .about-item,
+  .fx .sheet,
+  .fx .contact-list {
+    position: relative;
+  }
+
+  /* The border lights up where the pointer is nearest. Nothing is washed over the content. */
+  .fx .case::after,
+  .fx .service-card::after,
+  .fx .about-item::after,
+  .fx .sheet::after,
+  .fx .contact-list::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: radial-gradient(
+      300px circle at var(--sx, 50%) var(--sy, 50%),
+      var(--accent-mark),
+      transparent 68%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 350ms var(--ease);
+    pointer-events: none;
+  }
+
+  .fx .case:hover::after,
+  .fx .service-card:hover::after,
+  .fx .about-item:hover::after,
+  .fx .sheet:hover::after,
+  .fx .contact-list:hover::after {
+    opacity: 1;
+  }
+
+  /* A sheet or a screenshot leans toward the pointer and settles when it leaves. */
+  .fx .sheet[data-tilt] {
+    transition: transform 700ms var(--ease);
+  }
+
+  .fx .case-photo[data-tilt] {
+    transition:
+      transform 700ms var(--ease),
+      clip-path 1100ms var(--ease) 150ms,
+      box-shadow 300ms var(--ease);
+  }
+
+  .fx [data-tilt].is-tilt {
+    transition-duration: 160ms, 1100ms, 300ms;
+    transition-timing-function: ease-out;
+    z-index: 2;
+  }
+
+  .fx .case-photo.is-tilt {
+    box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.28);
+  }
+
+  /* Light sliding across the screenshot as it turns. */
+  .fx .case-photo[data-tilt]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      420px circle at var(--gx, 50%) var(--gy, 50%),
+      rgba(255, 255, 255, 0.32),
+      transparent 60%
+    );
+    opacity: 0;
+    transition: opacity 300ms var(--ease);
+    pointer-events: none;
+  }
+
+  .fx .case-photo.is-tilt::after {
+    opacity: 1;
+  }
+
+  .fx [data-magnet] {
+    transition:
+      translate 500ms var(--ease),
+      background-color 150ms var(--ease),
+      border-color 150ms var(--ease),
+      color 150ms var(--ease),
+      transform 150ms var(--ease);
+  }
+
+  .fx [data-magnet].is-mag {
+    transition-duration: 140ms, 150ms, 150ms, 150ms, 150ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+/* --- Projects: photo cases as a deck ---------------------------------------- */
+
+.case-stack {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 24px;
+}
+
+@media (min-width: 960px) {
+  .fx .case-stack.is-on > .case {
+    position: sticky;
+    top: calc(84px + var(--k, 0) * 16px);
+    min-height: var(--stack-h);
+    transform-origin: 50% 0;
+  }
+
+  .fx .case-stack.is-on > .case:nth-child(2) {
+    --k: 1;
+  }
+
+  .fx .case-stack.is-on > .case:nth-child(3) {
+    --k: 2;
+  }
+
+  .fx .case-stack.is-on > .case:nth-child(4) {
+    --k: 3;
+  }
+}
+
+/* --- About: the opening paragraph lights up word by word -------------------- */
+
+.fx .about-lead .w {
+  opacity: 0.2;
+  transition: opacity 500ms var(--ease);
+}
+
+.fx .about-lead .w.is-lit {
+  opacity: 1;
+}
+
+/* --- Closing panel ---------------------------------------------------------- */
+
+.cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #0d1533;
+  /* The still dot grid, for when the live field is not running. */
+  background-image: radial-gradient(circle, rgba(143, 182, 255, 0.22) 1px, transparent 1.5px);
+  background-size: 24px 24px;
+}
+
+.fx.has-field .cta {
+  background-image: none;
+}
+
+.cta > .fx-slot {
+  z-index: -1;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 55%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 55%);
+}
+
+@media (min-width: 960px) {
+  .cta {
+    min-height: 460px;
+    padding: 64px 56px;
+  }
+}
+
+.cta-title {
+  font-size: clamp(34px, 5.3vw, 76px);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: #fff;
+}
+
+.cta-lead {
+  margin-top: 20px;
+  color: rgba(238, 242, 255, 0.76);
+}
+
+.cta-main .btn-primary {
+  --btn-bg: #fff;
+  --btn-fg: #0d1533;
+}
+
+.cta-main .btn-primary:hover {
+  background: #e4ebff;
+}
+
+.cta-main .btn-quiet {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #fff;
+}
+
+.cta-main .btn-quiet:hover:not([aria-disabled='true']) {
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.cta-main :focus-visible {
+  outline-color: #fff;
+}
+
+/* --- Theme switch: the new theme opens as a circle -------------------------- */
+
+html.vt-theme::view-transition-old(root),
+html.vt-theme::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.vt-theme::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* --- Phone ------------------------------------------------------------------ */
+
+@media screen and (max-width: 767px) {
+  .section-title {
+    gap: 12px;
+    font-size: 28px;
+  }
+
+  .hero-name {
+    font-size: clamp(60px, 19vw, 84px);
+  }
+
+  .hero-role {
+    font-size: 19px;
+  }
+
+  .fx .marquee {
+    padding: 16px 0 12px;
+  }
+
+  .cta {
+    border-radius: 20px;
+  }
+
+  .cta-title {
+    font-size: 34px;
+  }
+}
+
+/* --- Print: the page is a CV, without any of this ---------------------------- */
+
+@media print {
+  .fx-slot,
+  .fx-mark,
+  .marquee,
+  #fx-progress {
+    display: none !important;
+  }
+
+  /* Whatever was waiting for its entrance or was moved by scrolling is printed in place. */
+  .fx .tw,
+  .hero-name {
+    overflow: visible;
+  }
+
+  .fx .tw-i,
+  .fx .hero-title .ch,
+  .fx .hero-inner {
+    transform: none !important;
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .fx .about-lead .w {
+    opacity: 1;
+  }
+
+  .fx .case-stack > .case {
+    position: static;
+    min-height: 0;
+    scale: 1 !important;
+  }
+
+  .hero-name {
+    margin: 0;
+    padding: 0;
+    font-size: 26pt;
+    line-height: 1.1;
+  }
+
+  .hero-name .ch:last-child {
+    color: inherit;
+  }
+
+  .hero-role {
+    margin-top: 2pt;
+    font-size: 13pt;
+    color: #000;
+  }
+
+  .section-title {
+    font-size: 15pt;
+    letter-spacing: -0.01em;
+  }
+
+  .case-stack {
+    display: block;
+  }
+
+  .case-stack > .case + .case {
+    margin-top: 12px;
+  }
+
+  .cta {
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .cta-title {
+    font-size: 15pt;
+    letter-spacing: -0.01em;
+    color: #000;
+  }
+}

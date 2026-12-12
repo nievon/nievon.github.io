@@ -1,43 +1,65 @@
 import { icon, type IconName } from '../icons';
 
+type Place = 'projects' | 'about' | 'services' | 'process' | 'stack';
+
 interface Mark {
   icon: IconName;
-  /** Horizontal position, percent of the viewport width. */
-  x: number;
-  /** Starting vertical position, percent of the viewport height. Marks below 100 enter as the page scrolls. */
-  y: number;
+  /** Horizontal position: a margin, or a distance in from an edge of the content column. */
+  x: 'left' | 'right' | { fromLeft: number } | { fromRight: number };
+  /** Vertical position: percent of the section's height, or pixels from its top. */
+  y: number | { px: number };
   size: number;
-  /** How far the mark travels per pixel scrolled. Larger is nearer and faster. */
+  /** How far the mark lags behind the page per pixel scrolled. */
   depth: number;
-  /** Degrees turned per 1000px scrolled. */
+  /** Degrees turned per pixel of that lag. */
   turn: number;
   accent?: boolean;
 }
 
-// Symbols of the work: code, servers, data, payments, messengers. They sit in the
-// page margins, large and faint, and drift past at different speeds as the page scrolls.
-const marks: Mark[] = [
-  { icon: 'codeXml', x: 4, y: 16, size: 96, depth: 0.18, turn: -8 },
-  { icon: 'server', x: 91, y: 12, size: 72, depth: 0.3, turn: 6 },
-  { icon: 'database', x: 88, y: 62, size: 112, depth: 0.22, turn: -5, accent: true },
-  { icon: 'braces', x: 7, y: 74, size: 64, depth: 0.36, turn: 10 },
-  { icon: 'terminal', x: 93, y: 112, size: 80, depth: 0.4, turn: -6 },
-  { icon: 'gitBranch', x: 3, y: 128, size: 104, depth: 0.28, turn: 7 },
-  { icon: 'cloud', x: 86, y: 158, size: 96, depth: 0.34, turn: 4 },
-  { icon: 'creditCard', x: 6, y: 182, size: 72, depth: 0.44, turn: -9, accent: true },
-  { icon: 'send', x: 92, y: 214, size: 64, depth: 0.48, turn: 12 },
-  { icon: 'cpu', x: 4, y: 236, size: 88, depth: 0.4, turn: -5 },
-  { icon: 'globe', x: 89, y: 262, size: 104, depth: 0.42, turn: 6 },
-  { icon: 'workflow', x: 8, y: 292, size: 72, depth: 0.5, turn: -7, accent: true },
-  { icon: 'layers', x: 91, y: 318, size: 80, depth: 0.52, turn: 8 },
-  { icon: 'bot', x: 5, y: 344, size: 96, depth: 0.54, turn: -6 },
-];
+// Symbols of the work: code, servers, data, payments, messengers. Every section
+// after the first screen has a few, large and faint. Most hang in the page
+// margins; where a section has empty room of its own (beside a heading, under
+// the process intro) a pair sits there instead.
+const marksBySection: Record<Place, Mark[]> = {
+  projects: [
+    { icon: 'codeXml', x: { fromRight: 64 }, y: { px: 120 }, size: 96, depth: 0.1, turn: -0.12 },
+    { icon: 'database', x: { fromRight: 214 }, y: { px: 150 }, size: 60, depth: 0.2, turn: 0.1, accent: true },
+    { icon: 'server', x: 'left', y: 30, size: 76, depth: 0.16, turn: 0.06 },
+    { icon: 'braces', x: 'right', y: 56, size: 68, depth: 0.24, turn: -0.08 },
+    { icon: 'bot', x: 'left', y: 84, size: 92, depth: 0.14, turn: -0.05 },
+  ],
+  about: [
+    { icon: 'cloud', x: 'right', y: 24, size: 100, depth: 0.18, turn: 0.05 },
+    { icon: 'cpu', x: 'left', y: 72, size: 80, depth: 0.26, turn: -0.07, accent: true },
+  ],
+  services: [
+    { icon: 'globe', x: 'right', y: 14, size: 104, depth: 0.14, turn: 0.06 },
+    { icon: 'send', x: 'left', y: 46, size: 72, depth: 0.24, turn: 0.1, accent: true },
+    { icon: 'creditCard', x: 'right', y: 80, size: 76, depth: 0.2, turn: -0.08 },
+  ],
+  process: [
+    { icon: 'gitBranch', x: { fromLeft: 76 }, y: 68, size: 100, depth: 0.12, turn: 0.08 },
+    { icon: 'workflow', x: { fromLeft: 214 }, y: 82, size: 60, depth: 0.22, turn: -0.1, accent: true },
+  ],
+  stack: [
+    { icon: 'terminal', x: { fromRight: 64 }, y: { px: 116 }, size: 92, depth: 0.1, turn: -0.1 },
+    { icon: 'layers', x: { fromRight: 206 }, y: { px: 132 }, size: 60, depth: 0.2, turn: 0.1, accent: true },
+  ],
+};
 
-export function backdrop(): string {
-  return marks
-    .map(
-      (m) =>
-        `<span class="mark${m.accent ? ' is-accent' : ''}" style="left:${m.x}%; top:${m.y}vh; --d:${m.depth}; --r:${m.turn / 1000}">${icon(m.icon, m.size, 1)}</span>`,
-    )
+function left(x: Mark['x']): string {
+  if (x === 'left') return 'var(--edge)';
+  if (x === 'right') return 'calc(100% - var(--edge))';
+  return 'fromLeft' in x ? `calc(var(--cl) + ${x.fromLeft}px)` : `calc(var(--cr) - ${x.fromRight}px)`;
+}
+
+/** The floating marks of one section. They go first in the section, behind its content. */
+export function marks(place: Place): string {
+  return marksBySection[place]
+    .map((m, i) => {
+      const top = typeof m.y === 'number' ? `${m.y}%` : `${m.y.px}px`;
+      const inset = typeof m.x === 'object';
+      return `<span class="fx-mark${m.accent ? ' is-accent' : ''}${inset ? ' is-inset' : ''}" style="left:${left(m.x)}; top:${top}; --sway:${7 + ((i * 3) % 5)}s; --lag:-${i * 1.7}s" data-depth="${m.depth}" data-turn="${m.turn}" aria-hidden="true"><span class="fx-mark-i">${icon(m.icon, m.size, 1)}</span></span>`;
+    })
     .join('');
 }

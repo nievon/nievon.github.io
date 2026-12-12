@@ -2,6 +2,7 @@ import { projects } from '../data/projects';
 import { stack } from '../data/stack';
 import { esc, t, ui } from '../i18n';
 import { phone, state } from '../state';
+import { marks } from './backdrop';
 
 const usedIn = (techId: string) => projects.filter((p) => p.stack.includes(techId));
 
@@ -56,6 +57,7 @@ export function stackSection(): string {
   }
 
   return `
+  ${marks('stack')}
   <div class="mx-auto max-w-[1120px] px-5 py-14 md:py-20">
     <h2 class="section-title">${esc(t(ui.stackTitle))}</h2>
     <p class="section-lead print:hidden">${esc(t(ui.stackLead))}</p>

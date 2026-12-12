@@ -1,23 +1,27 @@
 import './style.css';
+import './fx/fx.css';
 import { esc, getLang, setLang, t, ui } from './i18n';
 import { icon } from './icons';
 import { footer, contactsSection, processSection } from './sections/outro';
 import { aboutSection } from './sections/about';
-import { backdrop } from './sections/backdrop';
 import { header, tabbar } from './sections/header';
 import { hero } from './sections/hero';
 import { projectsSection } from './sections/projects';
 import { stackResult, stackSection } from './sections/stack';
 import { servicesSection } from './sections/services';
 import { phone, state } from './state';
+import { armFx, hasField, initFx, themeReveal } from './fx';
+import { projects } from './data/projects';
+import { stack } from './data/stack';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 
 app.innerHTML = `
-  <div id="backdrop" class="backdrop" aria-hidden="true">${backdrop()}</div>
+  <div id="fx-progress" aria-hidden="true"></div>
   <header id="site-header" class="site-header"></header>
   <main id="main" tabindex="-1">
     <section id="top" class="hero"></section>
+    <div id="marquee" class="marquee print:hidden" aria-hidden="true"></div>
     <section id="projects" class="section"></section>
     <section id="about" class="section"></section>
     <section id="services" class="section"></section>
@@ -52,6 +56,7 @@ function render(...ids: Region[]): void {
     document.getElementById(id)!.innerHTML = regions[id]();
   }
   armReveal();
+  armFx();
   syncNav();
   if (focused) app.querySelector<HTMLElement>(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 }
@@ -110,8 +115,6 @@ let scrollQueued = false;
 function syncScroll(): void {
   scrollQueued = false;
   syncNav();
-  // The backdrop marks read this one value and move by their own depth.
-  if (!reducedMotion.matches) document.getElementById('backdrop')!.style.setProperty('--sy', String(window.scrollY));
   const root = document.documentElement;
   const timeline = document.querySelector<HTMLElement>('.timeline');
   if (timeline) {
@@ -287,12 +290,14 @@ app.addEventListener('click', (event) => {
 
     case 'theme': {
       const next = state.theme === 'dark' ? 'light' : 'dark';
-      crossfade(() => {
+      const apply = () => {
         state.theme = next;
         document.documentElement.dataset.theme = next;
         syncThemeColor();
         render('site-header');
-      });
+      };
+      // The new theme opens as a circle from the button; without that, a cross-fade.
+      if (!themeReveal(el, apply)) crossfade(apply);
       try {
         localStorage.setItem('theme-v2', next);
       } catch {
@@ -426,6 +431,14 @@ document.getElementById('lightbox')!.addEventListener('click', (event) => {
 
 syncDocument();
 syncThemeColor();
+// The stack as the visitor sees it in its own section: what the cases use, plus the core items.
+initFx({
+  marquee: stack
+    .flatMap((g) => g.items)
+    .filter((i) => i.core || projects.some((p) => p.stack.includes(i.id)))
+    .map((i) => i.name),
+});
 render();
 syncScroll();
-heroLight();
+// The still dot grid keeps its drifting light only where the live field is not running.
+if (!hasField()) heroLight();

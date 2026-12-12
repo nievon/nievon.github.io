@@ -3,6 +3,7 @@ import { esc, t, ui } from '../i18n';
 import { icon, type IconName } from '../icons';
 import { state } from '../state';
 import type { L } from '../types';
+import { marks } from './backdrop';
 
 export function processSection(): string {
   const steps: [IconName, L, L][] = [
@@ -13,6 +14,7 @@ export function processSection(): string {
     ['gitBranch', ui.processHandover, ui.processHandoverText],
   ];
   return `
+  ${marks('process')}
   <div class="mx-auto max-w-[1120px] px-5 py-14 md:py-20">
     <div class="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
       <div class="process-intro">
@@ -61,11 +63,12 @@ export function contactsSection(): string {
   return `
   <div class="mx-auto max-w-[1120px] px-5 py-14 md:py-20">
     <div class="cta" data-reveal>
-      <div>
+      <div class="fx-slot" data-fx-slot="cta" aria-hidden="true"></div>
+      <div class="cta-main">
         <h2 class="cta-title">${esc(t(ui.contactsTitle))}</h2>
         <p class="cta-lead print:hidden">${esc(t(ui.contactsLead))}</p>
         <div class="mt-6 flex flex-wrap gap-3 print:hidden">
-          <a class="btn btn-primary" href="${contacts.telegram.url}" target="_blank" rel="noopener">${icon('send')}${esc(t(ui.contactsCta))}</a>
+          <a class="btn btn-primary" href="${contacts.telegram.url}" target="_blank" rel="noopener" data-magnet>${icon('send')}${esc(t(ui.contactsCta))}</a>
           <button type="button" class="btn btn-quiet" data-action="print" data-key="print">${icon('printer')}${esc(t(ui.print))}</button>
         </div>
       </div>
