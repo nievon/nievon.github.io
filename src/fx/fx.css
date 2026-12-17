@@ -177,6 +177,18 @@
   transition: scale 700ms var(--ease) 150ms;
 }
 
+/* A link to a section stops with the section's edge right under the header,
+   without a strip of the previous one. The numbers undo the page's scroll padding. */
+.section {
+  scroll-margin-top: -15px;
+}
+
+@media screen and (max-width: 767px) {
+  .section {
+    scroll-margin-top: -7px;
+  }
+}
+
 /* --- Floating marks ---------------------------------------------------------
    Large, thin line icons of the trade beside every section after the first
    screen. On a wide screen they hang in the margins; on a narrower one they
@@ -412,6 +424,18 @@
 }
 
 @media (min-width: 960px) {
+  /* A clearing around the text column, so the dots never run through the words. */
+  .cta > .fx-slot {
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 55%),
+      radial-gradient(ellipse 46% 52% at 25% 46%, transparent 0%, transparent 72%, #000 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 55%),
+      radial-gradient(ellipse 46% 52% at 25% 46%, transparent 0%, transparent 72%, #000 100%);
+    mask-composite: intersect;
+  }
+
   .cta {
     min-height: 460px;
     padding: 64px 56px;
@@ -441,7 +465,7 @@
 }
 
 .cta-main .btn-quiet {
-  background: rgba(255, 255, 255, 0.06);
+  background: #1c2442;
   border-color: rgba(255, 255, 255, 0.3);
   color: #fff;
 }

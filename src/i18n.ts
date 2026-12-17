@@ -177,7 +177,8 @@ export function setLang(next: Lang): void {
 export function t(s: L, vars?: Record<string, string | number>): string {
   let out = s[lang];
   if (vars) for (const [k, v] of Object.entries(vars)) out = out.replace(`{${k}}`, String(v));
-  return out;
+  // A short first half stays with its word: no line break inside «1С-Битрикс» or «двух-трёх».
+  return out.replace(/(^|[\s«(])([^\s-]{1,4})-(?=\S)/g, '$1$2-\u2060');
 }
 
 /** Escape text, then turn **phrase** into emphasis. Used for the few lines a lead should not miss. */

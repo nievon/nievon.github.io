@@ -975,12 +975,12 @@
 
   .m-media .case-num {
     position: absolute;
-    top: 8px;
-    left: 8px;
+    bottom: 12px;
+    left: 12px;
     padding: 4px 8px;
     border-radius: 8px;
     border: 1px solid var(--line);
-    background: color-mix(in srgb, var(--card) 72%, transparent);
+    background: color-mix(in srgb, var(--card) 90%, transparent);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
     font-size: 15px;

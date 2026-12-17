@@ -180,6 +180,7 @@ function wideCase(p: Project): string {
     ${story(p, true)}
     <div class="case-foot" data-s style="--i:5">
       ${links(p)}
+      ${nda(p)}
       ${disclosure(p, t(ui.viewTech))}
     </div>
     ${more(p, tech(p))}

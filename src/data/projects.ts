@@ -54,90 +54,61 @@ const all: Project[] = [
     stack: ['php', 'laravel', 'sql', 'postgres', 'redis', 'sanctum', 'rest', 'astro', 'telegram', 'hardening', 'js', 'html-css', 'seo', 'cicd', 'git'],
   },
   {
-    id: 'ecommerce',
+    id: 'kcstroy',
     icon: 'shoppingCart',
     visible: true,
-    title: {
-      ru: 'Интернет-магазин сложной техники',
-      en: 'Online store for complex equipment',
-    },
-    kind: {
-      ru: 'Магазин технически сложной продукции',
-      en: 'Store for technically complex products',
+    title: { ru: 'КубаньСтрой', en: 'KubanStroy' },
+    kind: { ru: 'Интернет-магазин остекления', en: 'Online store for glazing' },
+    photo: {
+      alt: {
+        ru: 'Интернет-магазин КубаньСтрой: страница расчёта остекления',
+        en: 'KubanStroy online store: the glazing calculator page',
+      },
     },
     status: { tone: 'live', label: { ru: 'Сайт работает', en: 'Live' } },
-    confidential: true,
-    links: [],
+    links: [
+      { kind: 'site', label: { ru: 'kcstroy.ru', en: 'kcstroy.ru' }, url: 'https://kcstroy.ru/' },
+    ],
     hook: {
-      ru: 'Разработка интернет-магазина, корзины и приёма оплат онлайн',
-      en: 'An online store built with a cart and online payments',
+      ru: 'Клиент сам рассчитывает окно под свой размер и сразу его оплачивает',
+      en: 'Customers price a window to their own size and pay for it right away',
     },
     story: {
       problem: {
-        ru: 'Нужен был интернет-магазин для технически сложной продукции, с корзиной и оплатой заказа онлайн.',
-        en: 'An online store was needed for technically complex products, with a cart and online payment for orders.',
+        ru: 'КубаньСтрой делает окна, двери и раздвижные порталы под размер клиента. Цена у каждого изделия своя, поэтому обычной витрины с ценниками мало.',
+        en: 'KubanStroy makes windows, doors and sliding portals to the customer’s size. Every product has its own price, so an ordinary shop window with price tags is not enough.',
       },
       solution: {
-        ru: 'Разработал интернет-магазин на 1С-Битрикс: каталог, корзину, оформление заказа и приём оплат онлайн через Яндекс Пэй и OzonPay.',
-        en: 'I built the online store on 1C-Bitrix: the catalogue, the cart, checkout and online payments through Yandex Pay and OzonPay.',
+        ru: 'Разработал интернет-магазин с онлайн-конфигуратором: покупатель выбирает изделие, профиль, размеры и цвет, а сайт считает цену. Сделал корзину, оформление заказа, онлайн-оплату, счета для юрлиц и передачу заявок в Битрикс24.',
+        en: 'I built the online store with a configurator: the buyer picks a product, profile, size and colour, and the site works out the price. I also built the cart, checkout, online payments, invoices for companies and request delivery to Bitrix24.',
       },
       outcome: {
-        ru: 'Покупатель собирает заказ в корзине и **оплачивает его онлайн**. Заявка сразу попадает к менеджеру.',
-        en: 'The buyer puts an order together in the cart and **pays for it online**. The request goes straight to a manager.',
+        ru: '**Точная цена видна сразу**, ждать расчёта от менеджера не нужно. Заказ оплачивают онлайн или по счёту, а заявка приходит менеджеру.',
+        en: '**The exact price is visible at once**, with no waiting for a manager’s quote. Orders are paid online or by invoice, and the request reaches a manager.',
       },
     },
     technicalDetails: {
       lead: { ru: 'Интернет-магазин на 1С-Битрикс (PHP).', en: 'An online store on 1C-Bitrix (PHP).' },
       points: [
-        { ru: 'Корзина и оформление заказа', en: 'Cart and checkout' },
-        { ru: 'Эквайринг Яндекс Пэй и OzonPay', en: 'Yandex Pay and OzonPay acquiring' },
-        { ru: 'Передача заявок в Битрикс24', en: 'Request delivery to Bitrix24' },
+        {
+          ru: 'Конфигуратор: подбор профиля и стеклопакета, проверка допустимых размеров',
+          en: 'Configurator: profile and glass selection, checks of allowed sizes',
+        },
+        {
+          ru: 'Цена пересчитывается на сервере, подменить её в браузере нельзя',
+          en: 'The price is recalculated on the server and cannot be altered in the browser',
+        },
+        {
+          ru: 'Яндекс Пэй, OzonPay и PDF-счета для юрлиц',
+          en: 'Yandex Pay, OzonPay and PDF invoices for companies',
+        },
+        {
+          ru: 'Заявки в Битрикс24 с запасным каналом',
+          en: 'Requests to Bitrix24 with a fallback channel',
+        },
       ],
     },
     stack: ['php', 'bitrix', 'yandex-pay', 'ozon-pay', 'bitrix24', 'crm-sync', 'hardening', 'rest', 'js', 'html-css', 'seo', 'sql', 'git'],
-  },
-  {
-    id: 'car-rental',
-    icon: 'car',
-    visible: true,
-    title: {
-      ru: 'Автопрокат: сайт бронирования и CRM',
-      en: 'Car rental: booking site and CRM',
-    },
-    kind: { ru: 'Сайт бронирования и CRM', en: 'Booking site and CRM' },
-    status: { tone: 'live', label: { ru: 'Сайт работает', en: 'Live' } },
-    confidential: true,
-    links: [],
-    hook: {
-      ru: 'Клиент бронирует машину сам, бронь сразу видна менеджеру',
-      en: 'Customers book a car themselves, and the manager sees the booking at once',
-    },
-    story: {
-      problem: {
-        ru: 'Наличие машин и цены уточняли в переписке, а каждую бронь вели в двух местах: на сайте и в CRM.',
-        en: 'Availability and prices were settled over messages, and every booking was kept in two places: on the site and in the CRM.',
-      },
-      solution: {
-        ru: 'Связал сайт с учётом автопарка и CRM. На сайте видны свободные машины с ценами на выбранные даты, у клиента есть личный кабинет.',
-        en: 'I linked the site to the fleet records and the CRM. The site shows the cars that are free on the chosen dates, with prices, and the customer has an account area.',
-      },
-      outcome: {
-        ru: 'Клиент выбирает даты и **оформляет бронь без менеджера**. Бронь появляется в CRM сама, без переписки и двойного учёта.',
-        en: 'The customer picks dates and **books without a manager**. The booking appears in the CRM by itself, with no back-and-forth and no double bookkeeping.',
-      },
-    },
-    technicalDetails: {
-      lead: { ru: 'Разработка на PHP и JavaScript.', en: 'Built with PHP and JavaScript.' },
-      points: [
-        { ru: 'Интеграция внешнего API учёта автопарка', en: 'Integration with an external fleet management API' },
-        {
-          ru: 'Синхронизация заявок и статусов между сайтом и CRM',
-          en: 'Sync of bookings and statuses between the site and the CRM',
-        },
-        { ru: 'Личный кабинет и админ-панель заказов', en: 'Customer account area and order admin panel' },
-      ],
-    },
-    stack: ['php', 'js', 'html-css', 'external-api', 'crm-sync', 'rest', 'seo', 'git'],
   },
   {
     id: 'charity-crm',
@@ -187,6 +158,50 @@ const all: Project[] = [
       ],
     },
     stack: ['php', 'laravel', 'sql', 'rest', 'queues', 'pest', 'cicd', 'wordpress', 'crm-sync', 'js', 'html-css', 'seo', 'wp-plugins', 'git'],
+  },
+  {
+    id: 'car-rental',
+    icon: 'car',
+    visible: true,
+    title: {
+      ru: 'Автопрокат: сайт бронирования и CRM',
+      en: 'Car rental: booking site and CRM',
+    },
+    kind: { ru: 'Сайт бронирования и CRM', en: 'Booking site and CRM' },
+    status: { tone: 'live', label: { ru: 'Сайт работает', en: 'Live' } },
+    wide: true,
+    confidential: true,
+    links: [],
+    hook: {
+      ru: 'Клиент бронирует машину сам, бронь сразу видна менеджеру',
+      en: 'Customers book a car themselves, and the manager sees the booking at once',
+    },
+    story: {
+      problem: {
+        ru: 'Наличие машин и цены уточняли в переписке, а каждую бронь вели в двух местах: на сайте и в CRM.',
+        en: 'Availability and prices were settled over messages, and every booking was kept in two places: on the site and in the CRM.',
+      },
+      solution: {
+        ru: 'Связал сайт с учётом автопарка и CRM. На сайте видны свободные машины с ценами на выбранные даты, у клиента есть личный кабинет.',
+        en: 'I linked the site to the fleet records and the CRM. The site shows the cars that are free on the chosen dates, with prices, and the customer has an account area.',
+      },
+      outcome: {
+        ru: 'Клиент выбирает даты и **оформляет бронь без менеджера**. Бронь появляется в CRM сама, без переписки и двойного учёта.',
+        en: 'The customer picks dates and **books without a manager**. The booking appears in the CRM by itself, with no back-and-forth and no double bookkeeping.',
+      },
+    },
+    technicalDetails: {
+      lead: { ru: 'Разработка на PHP и JavaScript.', en: 'Built with PHP and JavaScript.' },
+      points: [
+        { ru: 'Интеграция внешнего API учёта автопарка', en: 'Integration with an external fleet management API' },
+        {
+          ru: 'Синхронизация заявок и статусов между сайтом и CRM',
+          en: 'Sync of bookings and statuses between the site and the CRM',
+        },
+        { ru: 'Личный кабинет и админ-панель заказов', en: 'Customer account area and order admin panel' },
+      ],
+    },
+    stack: ['php', 'js', 'html-css', 'external-api', 'crm-sync', 'rest', 'seo', 'git'],
   },
   {
     id: 'natura',
