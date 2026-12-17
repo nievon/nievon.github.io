@@ -3,6 +3,7 @@ import { services, type Service } from '../data/services';
 import { esc, t, ui } from '../i18n';
 import { icon } from '../icons';
 import { phone, state } from '../state';
+import { marks } from './backdrop';
 import { dots } from './projects';
 
 /** How many services lead the section as large cards. */
@@ -54,6 +55,7 @@ function row(s: Service): string {
 
 export function servicesSection(): string {
   return `
+  ${marks('services')}
   <div class="mx-auto max-w-[1120px] px-5 py-14 md:py-20">
     <h2 class="section-title">${esc(t(ui.servicesTitle))}</h2>
     <p class="section-lead">${esc(t(ui.servicesLead))}</p>

@@ -3,6 +3,7 @@ import { stack } from '../data/stack';
 import { esc, rich, t, ui } from '../i18n';
 import { icon } from '../icons';
 import { phone, state } from '../state';
+import { marks } from './backdrop';
 import type { Project } from '../types';
 
 const techName = new Map(stack.flatMap((g) => g.items).map((i) => [i.id, i.name]));
@@ -84,7 +85,7 @@ function photo(p: Project): string {
     // and opens larger on click. A `-dark` file, when present, replaces it in the dark theme.
     const alt = esc(t(p.photo!.alt));
     return `
-    <button type="button" class="case-photo has-shot${dark ? ' has-dark' : ''}" data-action="zoom" data-key="zoom:${p.id}" aria-label="${esc(t(ui.zoomOf, { name: t(p.title) }))}">
+    <button type="button" class="case-photo has-shot${dark ? ' has-dark' : ''}" data-action="zoom" data-key="zoom:${p.id}" data-tilt="6" aria-label="${esc(t(ui.zoomOf, { name: t(p.title) }))}">
       <img class="shot-light" src="${light}" alt="${alt}" loading="lazy" decoding="async" />
       ${dark ? `<img class="shot-dark" src="${dark}" alt="${alt}" loading="lazy" decoding="async" />` : ''}
       <span class="shot-zoom" aria-hidden="true">${icon('maximize')}${esc(t(ui.zoom))}</span>
@@ -179,6 +180,7 @@ function wideCase(p: Project): string {
     ${story(p, true)}
     <div class="case-foot" data-s style="--i:5">
       ${links(p)}
+      ${nda(p)}
       ${disclosure(p, t(ui.viewTech))}
     </div>
     ${more(p, tech(p))}
@@ -267,6 +269,7 @@ export function projectsSection(): string {
   const compact = projects.filter((p) => !p.photo && !p.wide);
   order = new Map([...withPhoto, ...wide, ...compact].map((p, i) => [p.id, i + 1]));
   return `
+  ${marks('projects')}
   <div class="mx-auto max-w-[1120px] px-5 py-14 md:py-20">
     <h2 class="section-title">${esc(t(ui.projectsTitle))}</h2>
     <p class="section-lead print:hidden">${esc(t(ui.projectsLead))}</p>
@@ -274,7 +277,7 @@ export function projectsSection(): string {
       ${
         phone.matches
           ? [...withPhoto, ...wide, ...compact].map(phoneCard).join('')
-          : `${withPhoto.map(photoCase).join('')}${wide.map(wideCase).join('')}${compact.map(compactCase).join('')}`
+          : `<div class="case-stack">${withPhoto.map(photoCase).join('')}</div>${wide.map(wideCase).join('')}${compact.map(compactCase).join('')}`
       }
     </div>
     ${dots(projects.length)}

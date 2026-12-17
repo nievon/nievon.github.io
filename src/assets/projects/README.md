@@ -5,6 +5,7 @@ One image per project, named after the project id. A second file with the
 
 - `swageda.webp`, `swageda-dark.webp`
 - `chatvix.webp`, `chatvix-dark.webp`
+- `kcstroy.webp`
 - `natura.webp` (and `natura-dark.webp` if the site has a dark theme)
 
 `.jpg`, `.jpeg`, `.png`, `.webp` and `.avif` all work. The site picks files up by

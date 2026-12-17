@@ -21,7 +21,7 @@ export const services: Service[] = [
       ru: 'Сайт компании, каталог или интернет-магазин под ключ. Вы сами меняете разделы, цены и программы без разработчика и видите, откуда приходят заявки.',
       en: 'A company site, a catalogue or an online store, delivered end to end. You change sections, prices and programmes without a developer and see where requests come from.',
     },
-    projectIds: ['natura', 'swageda', 'ecommerce'],
+    projectIds: ['natura', 'swageda', 'kcstroy'],
   },
   {
     id: 'telegram',
@@ -51,7 +51,7 @@ export const services: Service[] = [
       ru: 'Подключу корзину и приём платежей: покупатель оформляет заказ и оплачивает его прямо на сайте.',
       en: 'I add a cart and payment providers: the buyer places an order and pays for it right on the site.',
     },
-    projectIds: ['ecommerce'],
+    projectIds: ['kcstroy'],
   },
   {
     id: 'crm',
