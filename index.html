@@ -37,7 +37,9 @@
         try {
           var t = localStorage.getItem('theme-v2');
           if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
-          var l = localStorage.getItem('lang');
+          // A link with ?lang=en or ?lang=ru decides first, then the visitor's own choice.
+          var q = /[?&]lang=(ru|en)\b/.exec(location.search);
+          var l = q ? q[1] : localStorage.getItem('lang');
           // Russian for Russian- and Kazakh-language browsers, English for the rest.
           if (l !== 'ru' && l !== 'en') l = /^(ru|kk)\b/i.test(navigator.language || 'ru') ? 'ru' : 'en';
           document.documentElement.lang = l;

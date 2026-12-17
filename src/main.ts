@@ -276,14 +276,21 @@ app.addEventListener('click', (event) => {
   const value = el.dataset.value ?? '';
 
   switch (el.dataset.action) {
-    case 'lang':
+    case 'lang': {
       if (value === getLang()) return;
+      // The switch overrules a ?lang= link, so a reload keeps what was chosen here.
+      const url = new URL(location.href);
+      if (url.searchParams.has('lang')) {
+        url.searchParams.delete('lang');
+        history.replaceState(history.state, '', url);
+      }
       crossfade(() => {
         setLang(value === 'en' ? 'en' : 'ru');
         syncDocument();
         render();
       });
       break;
+    }
 
     case 'theme': {
       const next = state.theme === 'dark' ? 'light' : 'dark';
